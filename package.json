@@ -1,0 +1,11 @@
+{
+  "name": "promedios-subasta",
+  "version": "1.0.0",
+  "description": "Calculadora de puntaje para la subasta de materias (FIM UABC) - sitio estático en capas",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "start": "npx serve public"
+  }
+}

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Promedios · Subasta UABC</title>
+    <meta name="description" content="Calcula tu puntaje para la subasta de materias (FIM UABC, Sistemas Computacionales).">
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<header class="encabezado">
+    <h1>Promedios · Subasta UABC</h1>
+    <span class="subtitulo">Licenciatura en Sistemas Computacionales · FIM</span>
+</header>
+
+<main class="contenedor">
+    <section class="barra">
+        <p class="ayuda">Elige tus materias del plan de estudios (hasta 30). Marca NP si reprobaste y no presentaste
+            extraordinario: no entra al promedio.</p>
+        <div class="botones">
+            <button type="button" id="btn-limpiar" class="btn btn-sec">Limpiar todo</button>
+            <button type="button" id="btn-agregar" class="btn btn-prim">Agregar materia</button>
+        </div>
+    </section>
+
+    <p id="mensaje" class="aviso aviso-error" role="alert" hidden></p>
+
+    <div class="tabla-envoltura">
+        <table class="tabla">
+            <thead>
+            <tr>
+                <th>Clave</th><th>Materia</th><th class="num">Créditos</th><th class="num">Calificación</th>
+                <th class="num">Extraordinario</th><th>Situación</th><th class="col-acciones">Acciones</th>
+            </tr>
+            </thead>
+            <tbody id="tabla"></tbody>
+        </table>
+    </div>
+
+    <div class="calcular">
+        <button type="button" id="btn-calcular" class="btn btn-prim btn-grande">Calcular puntaje</button>
+    </div>
+
+    <section id="resultado" class="panel" aria-live="polite" hidden></section>
+</main>
+
+<dialog id="dialogo">
+    <form id="form" method="dialog" novalidate>
+        <h2 id="dialogo-titulo">Agregar materia</h2>
+
+        <label for="buscar">Buscar en el plan de estudios</label>
+        <input id="buscar" type="search" placeholder="Nombre o clave" autocomplete="off">
+
+        <label for="materia">Materia</label>
+        <select id="materia" size="1"></select>
+        <p id="info-materia" class="info"></p>
+
+        <label class="check"><input id="np" type="checkbox"> NP (reprobada sin extraordinario)</label>
+
+        <div class="fila">
+            <div>
+                <label for="calif">Calificación (0 a 100)</label>
+                <input id="calif" type="number" min="0" max="100" step="any" inputmode="decimal">
+            </div>
+            <div>
+                <label for="extra">Extraordinario (opcional)</label>
+                <input id="extra" type="number" min="0" max="100" step="any" inputmode="decimal">
+            </div>
+        </div>
+
+        <p id="error-dialogo" class="aviso aviso-error" role="alert" hidden></p>
+
+        <div class="botones fin">
+            <button type="button" id="btn-cancelar" class="btn btn-sec">Cancelar</button>
+            <button type="submit" id="btn-guardar" class="btn btn-prim">Guardar</button>
+        </div>
+    </form>
+</dialog>
+
+<footer class="pie">Reglas: promedio ponderado por créditos (sin las NP) × 100, − 500 por reprobada,
+    + (100 + calificación) por extraordinario, + 10,000 si no reprobaste ninguna.</footer>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
