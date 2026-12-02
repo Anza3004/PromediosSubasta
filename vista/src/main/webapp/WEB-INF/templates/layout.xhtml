@@ -1,0 +1,56 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:p="http://primefaces.org/ui">
+
+<h:head>
+    <title><ui:insert name="titulo">Promedios</ui:insert> · Subasta UABC</title>
+    <h:outputStylesheet name="layout.css" />
+    <ui:insert name="head" />
+</h:head>
+
+<h:body styleClass="app-body">
+    <div class="app-shell">
+
+        <!-- ===== Barra lateral ===== -->
+        <aside class="sidebar">
+            <div class="brand">
+                <svg class="brand-logo" viewBox="0 0 32 32" aria-hidden="true">
+                    <rect width="32" height="32" rx="8" fill="#E3F2F3" />
+                    <path d="M8 22l5-6 4 3 7-9" fill="none" stroke="#0E7C86" stroke-width="2.4"
+                          stroke-linecap="round" stroke-linejoin="round" />
+                    <rect x="8" y="24" width="16" height="2" rx="1" fill="#0E7C86" />
+                </svg>
+                <div class="brand-text">
+                    <span>Subasta</span>
+                    <span>UABC</span>
+                </div>
+            </div>
+
+            <nav class="nav">
+                <h:link outcome="/promedios.xhtml" value="Promedios" styleClass="nav-item activo" />
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-name">Promedios V2.0</div>
+                <div>Antonio Zamora L.J.</div>
+            </div>
+        </aside>
+
+        <!-- ===== Zona principal ===== -->
+        <div class="main">
+            <header class="topbar">
+                <h1 class="page-title"><ui:insert name="titulo">Promedios</ui:insert></h1>
+            </header>
+
+            <main class="content">
+                <ui:insert name="contenido" />
+            </main>
+        </div>
+    </div>
+</h:body>
+</html>

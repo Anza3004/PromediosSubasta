@@ -1,0 +1,182 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html>
+<ui:composition template="/WEB-INF/templates/layout.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="http://primefaces.org/ui">
+
+    <ui:define name="titulo">Promedios</ui:define>
+
+    <ui:define name="head">
+        <h:outputStylesheet name="promedios.css" />
+    </ui:define>
+
+    <ui:define name="contenido">
+
+        <p:growl id="growl" showDetail="true" life="5000" />
+
+        <h:form id="formTabla">
+            <div class="promedios-barra">
+                <span class="ayuda">
+                    Elige tus materias del plan de estudios (hasta #{promediosUI.maxMaterias}). Marca <b>NP</b> si
+                    reprobaste y no presentaste extraordinario: no entra al promedio.
+                </span>
+                <span class="espacio" />
+                <p:commandButton value="Limpiar todo" icon="pi pi-refresh" styleClass="ui-button-flat"
+                                 actionListener="#{promediosUI.limpiar}"
+                                 process="@this" update="@form :growl :panelResultado" />
+                <p:commandButton value="Agregar materia" icon="pi pi-plus"
+                                 actionListener="#{promediosUI.nueva}"
+                                 process="@this" update=":dlgMat"
+                                 oncomplete="PF('dlgMateria').show()" />
+            </div>
+
+            <p:dataTable id="tabla" value="#{promediosUI.materias}" var="m"
+                         tableStyle="table-layout:auto;width:100%"
+                         styleClass="tabla-promedios"
+                         emptyMessage="Todavía no has agregado materias">
+
+                <p:column headerText="Clave">
+                    <h:outputText value="#{m.clave}" rendered="#{m.clave != null}" />
+                    <h:outputText value="—" rendered="#{m.clave == null}" styleClass="vacio" />
+                </p:column>
+                <p:column headerText="Materia">
+                    <h:outputText value="#{m.nombre}" />
+                </p:column>
+                <p:column headerText="Créditos" styleClass="num">
+                    <h:outputText value="#{m.creditos}" />
+                </p:column>
+                <p:column headerText="Calificación" styleClass="num">
+                    <h:outputText value="NP" rendered="#{m.np}" styleClass="etiqueta etiqueta-np" />
+                    <h:outputText value="#{m.calificacion}" rendered="#{not m.np}">
+                        <f:convertNumber maxFractionDigits="2" minFractionDigits="0" />
+                    </h:outputText>
+                </p:column>
+                <p:column headerText="Extraordinario" styleClass="num">
+                    <h:outputText value="#{m.extraordinario}" rendered="#{m.extraordinario != null}">
+                        <f:convertNumber maxFractionDigits="2" minFractionDigits="0" />
+                    </h:outputText>
+                    <h:outputText value="—" rendered="#{m.extraordinario == null}" styleClass="vacio" />
+                </p:column>
+                <p:column headerText="Situación">
+                    <h:outputText value="#{m.np ? 'NP (sin extraordinario)' : (m.extraordinario != null ? 'Con extraordinario' : 'Ordinario')}"
+                                  styleClass="situacion #{m.np ? 'situacion-np' : (m.extraordinario != null ? 'situacion-extra' : 'situacion-ord')}" />
+                </p:column>
+                <p:column headerText="Acciones" styleClass="col-acciones">
+                    <p:commandButton icon="pi pi-pencil" title="Modificar"
+                                     styleClass="rounded-button ui-button-flat"
+                                     actionListener="#{promediosUI.editar(m)}"
+                                     process="@this" update=":dlgMat"
+                                     oncomplete="PF('dlgMateria').show()" />
+                    <p:commandButton icon="pi pi-trash" title="Quitar"
+                                     styleClass="rounded-button ui-button-flat ui-button-danger"
+                                     actionListener="#{promediosUI.eliminar(m)}"
+                                     process="@this" update="tabla :growl :panelResultado" />
+                </p:column>
+            </p:dataTable>
+
+            <div class="promedios-calcular">
+                <p:commandButton value="Calcular puntaje" icon="pi pi-calculator"
+                                 actionListener="#{promediosUI.calcular}"
+                                 process="@this" update=":growl :panelResultado" />
+            </div>
+        </h:form>
+
+        <!-- ===== Resultados ===== -->
+        <p:outputPanel id="panelResultado">
+            <p:panel header="Resultados" styleClass="panel-resultado"
+                     rendered="#{promediosUI.resultado != null}">
+
+                <p:outputPanel styleClass="aviso-sin-promedio" rendered="#{promediosUI.resultado.sinPromedio}">
+                    Todas las materias quedaron en NP: no hay promedio que calcular (se toma 0).
+                </p:outputPanel>
+
+                <p:outputPanel styleClass="aviso-felicidades" rendered="#{promediosUI.resultado.sinReprobadas}">
+                    ¡Felicidades! No reprobaste ninguna materia: se suman 10000 puntos extra.
+                </p:outputPanel>
+
+                <table class="desglose">
+                    <tr>
+                        <td>Promedio ponderado <span class="nota">(solo materias con calificación)</span></td>
+                        <td class="num">#{promediosUI.resultado.promedioPonderado}</td>
+                    </tr>
+                    <tr>
+                        <td>Promedio ponderado × 100</td>
+                        <td class="num">#{promediosUI.resultado.puntosPromedio}</td>
+                    </tr>
+                    <tr>
+                        <td>Penalización por reprobadas (#{promediosUI.resultado.reprobadas} × 500)
+                            <span class="nota">(#{promediosUI.resultado.materiasNp} NP + #{promediosUI.resultado.conExtraordinario} con extraordinario)</span>
+                        </td>
+                        <td class="num">-#{promediosUI.resultado.penalizacion}</td>
+                    </tr>
+                    <tr>
+                        <td>Suma por extraordinarios</td>
+                        <td class="num">+#{promediosUI.resultado.puntosExtra}</td>
+                    </tr>
+                    <ui:fragment rendered="#{promediosUI.resultado.sinReprobadas}">
+                        <tr>
+                            <td>Bono por no reprobar</td>
+                            <td class="num">+#{promediosUI.resultado.bono}</td>
+                        </tr>
+                    </ui:fragment>
+                </table>
+
+                <div class="puntaje-final">
+                    <span>Puntaje final para subasta</span>
+                    <strong>#{promediosUI.resultado.puntos}</strong>
+                </div>
+            </p:panel>
+        </p:outputPanel>
+
+        <!-- ===== Formulario: agregar / modificar materia ===== -->
+        <p:dialog id="dlgMat" widgetVar="dlgMateria" modal="true" resizable="false" draggable="false"
+                  header="Materia" width="520" closeOnEscape="true">
+            <h:form id="formDialogo">
+                <div class="form-grid">
+                    <p:outputLabel for="nombre" value="Materia" />
+                    <p:selectOneMenu id="nombre" value="#{promediosUI.materia.nombre}"
+                                     filter="true" filterMatchMode="contains" filterNormalize="true"
+                                     panelStyle="max-width:480px">
+                        <f:selectItem itemLabel="Elige una materia" itemValue="" noSelectionOption="true" />
+                        <f:selectItems value="#{promediosUI.opcionesMaterias}" />
+                        <p:ajax update="creditos" />
+                    </p:selectOneMenu>
+
+                    <h:outputText value="Créditos" />
+                    <h:outputText id="creditos" styleClass="creditos-elegidos"
+                                  value="#{empty promediosUI.creditosElegidos ? '—' : promediosUI.creditosElegidos}" />
+
+                    <p:outputLabel for="np" value="NP" />
+                    <p:selectBooleanCheckbox id="np" value="#{promediosUI.materia.np}"
+                                             itemLabel="Reprobada sin extraordinario">
+                        <p:ajax update="calificacion extraordinario" />
+                    </p:selectBooleanCheckbox>
+
+                    <p:outputLabel for="calificacion" value="Calificación (0-100)" />
+                    <p:inputNumber id="calificacion" value="#{promediosUI.materia.calificacion}"
+                                   decimalPlaces="2" padControl="false" minValue="0" maxValue="100"
+                                   disabled="#{promediosUI.materia.np}" />
+
+                    <p:outputLabel for="extraordinario" value="Extraordinario (0-100)" />
+                    <p:inputNumber id="extraordinario" value="#{promediosUI.materia.extraordinario}"
+                                   decimalPlaces="2" padControl="false" minValue="0" maxValue="100"
+                                   disabled="#{promediosUI.materia.np}"
+                                   placeholder="solo si lo presentaste" />
+                </div>
+                <div class="dialogo-botones">
+                    <p:commandButton value="Cancelar" styleClass="ui-button-flat" type="button"
+                                     onclick="PF('dlgMateria').hide()" />
+                    <p:commandButton value="Guardar" icon="pi pi-check"
+                                     actionListener="#{promediosUI.guardar}"
+                                     process="@form" update="formDialogo :formTabla:tabla :growl :panelResultado"
+                                     oncomplete="if (args &amp;&amp; args.guardado) PF('dlgMateria').hide()" />
+                </div>
+            </h:form>
+        </p:dialog>
+
+    </ui:define>
+
+</ui:composition>
