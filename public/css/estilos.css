@@ -96,7 +96,6 @@ dialog .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .pie { max-width: 980px; margin: 8px auto 28px; padding: 0 16px; font-size: 12px; color: var(--texto-sec); }
 
 .credito { margin: 10px 0 0; text-align: left; font-size: 13px; font-weight: 600; }
-.credito a { color: var(--primario-oscuro); }
 
 @media (max-width: 560px) {
     dialog .fila { grid-template-columns: 1fr; }
