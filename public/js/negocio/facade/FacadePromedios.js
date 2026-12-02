@@ -20,6 +20,10 @@ export class FacadePromedios {
         this.#delegate.validarMateriaEnLista(materia, otras);
     }
 
+    situacionDe(materia) {
+        return this.#delegate.situacionDe(materia);
+    }
+
     calcular(materias) {
         return this.#delegate.calcular(materias);
     }

@@ -15,8 +15,8 @@
 
 <main class="contenedor">
     <section class="barra">
-        <p class="ayuda">Elige tus materias del plan de estudios (hasta 30). Marca NP si reprobaste y no presentaste
-            extraordinario: no entra al promedio.</p>
+        <p class="ayuda">Elige tus materias del plan de estudios (hasta 30). Cada materia es ordinaria, de extraordinario o NP
+            (reprobada sin extraordinario, no entra al promedio). La calificación mínima aprobatoria es 60.</p>
         <div class="botones">
             <button type="button" id="btn-limpiar" class="btn btn-sec">Limpiar todo</button>
             <button type="button" id="btn-agregar" class="btn btn-prim">Agregar materia</button>
@@ -48,22 +48,24 @@
     <form id="form" method="dialog" novalidate>
         <h2 id="dialogo-titulo">Agregar materia</h2>
 
-        <label for="buscar">Buscar en el plan de estudios</label>
-        <input id="buscar" type="search" placeholder="Nombre o clave" autocomplete="off">
-
         <label for="materia">Materia</label>
         <select id="materia" size="1"></select>
         <p id="info-materia" class="info"></p>
 
-        <label class="check"><input id="np" type="checkbox"> NP (reprobada sin extraordinario)</label>
+        <fieldset class="modo">
+            <legend>Situación de la materia</legend>
+            <label class="radio"><input type="radio" name="modo" value="ordinario" checked> Ordinario</label>
+            <label class="radio"><input type="radio" name="modo" value="extraordinario"> Extraordinario</label>
+            <label class="radio"><input type="radio" name="modo" value="np"> NP (reprobada sin extraordinario)</label>
+        </fieldset>
 
         <div class="fila">
             <div>
-                <label for="calif">Calificación (0 a 100)</label>
+                <label for="calif">Calificación ordinaria (60 a 100)</label>
                 <input id="calif" type="number" min="0" max="100" step="any" inputmode="decimal">
             </div>
             <div>
-                <label for="extra">Extraordinario (opcional)</label>
+                <label for="extra">Calificación del extraordinario (0 a 100)</label>
                 <input id="extra" type="number" min="0" max="100" step="any" inputmode="decimal">
             </div>
         </div>
@@ -77,8 +79,9 @@
     </form>
 </dialog>
 
-<footer class="pie">Reglas: promedio ponderado por créditos (sin las NP) × 100, − 500 por reprobada,
-    + (100 + calificación) por extraordinario, + 10,000 si no reprobaste ninguna.
+<footer class="pie">Reglas: promedio ponderado por créditos (sin las NP; en extraordinario cuenta la calificación
+    del extraordinario) × 100, − 500 por reprobada (NP o extraordinario), + (100 + calificación) por extraordinario,
+    + 10,000 si no reprobaste ninguna. Se aprueba con 60.
     <p class="credito">Creado por Antonio Zamora · FIM UABC</p>
 </footer>
 

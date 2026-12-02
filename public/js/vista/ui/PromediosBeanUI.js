@@ -13,7 +13,6 @@ export class PromediosBeanUI {
     materias = [];
     materiaActual = null;      // la que se edita en el diálogo (copia de trabajo)
     indiceEdicion = -1;        // -1 = materia nueva
-    filtro = '';
     resultado = null;
     mensaje = null;            // aviso general (errores del cálculo)
     errorDialogo = null;       // error de validación del diálogo
@@ -28,7 +27,7 @@ export class PromediosBeanUI {
 
     get opcionesMaterias() {
         const excluidas = new Set(this.materias.filter((_, i) => i !== this.indiceEdicion).map((m) => m.nombre));
-        return this.#helper.opcionesPorSemestre(this.filtro, excluidas);
+        return this.#helper.opcionesPorSemestre('', excluidas);
     }
 
     get creditosElegidos() {
@@ -36,10 +35,13 @@ export class PromediosBeanUI {
         return plan ? plan : null;
     }
 
+    situacionDe(materia) {
+        return this.#helper.situacionDe(materia);
+    }
+
     nueva() {
         this.materiaActual = new Materia();
         this.indiceEdicion = -1;
-        this.filtro = '';
         this.errorDialogo = null;
         this.#notificar();
     }
@@ -47,7 +49,6 @@ export class PromediosBeanUI {
     editar(indice) {
         this.materiaActual = this.materias[indice].copia();
         this.indiceEdicion = indice;
-        this.filtro = '';
         this.errorDialogo = null;
         this.#notificar();
     }

@@ -9,8 +9,7 @@
     <version>1.0-SNAPSHOT</version>
     <packaging>pom</packaging>
 
-    <!-- Misma arquitectura en capas que PuestoMariaIsabel, sin capa de persistencia
-         (Promedios no guarda nada: solo calcula). -->
+
     <modules>
         <module>entidad</module>
         <module>negocio</module>

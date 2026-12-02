@@ -7,9 +7,11 @@ Es la versión web de la app Java en capas (JSF + PrimeFaces): conserva la misma
 ## Reglas del puntaje
 
 - Las materias se eligen del plan de estudios (67 materias); la clave y los créditos salen del catálogo.
-- **Promedio ponderado** por créditos, solo con las materias que tienen calificación. Las **NP** (reprobada sin extraordinario) no entran.
+- Cada materia es **ordinaria**, de **extraordinario** o **NP** (reprobada sin extraordinario). Nunca se usan las dos calificaciones a la vez.
+- La calificación mínima aprobatoria es **60**. Una ordinaria menor a 60 se rechaza (hay que marcarla NP o capturar el extraordinario). En extraordinario, 60 o más es "Aprobada en extraordinario" y menos de 60 es "Reprobada en extraordinario".
+- **Promedio ponderado** por créditos con la calificación de cada materia: la ordinaria o, si presentó extraordinario, la del extraordinario (también si salió menor a 60). Las **NP** no entran.
 - **Puntaje** = round(promedio × 100) − reprobadas × 500 + Σ (100 + calificación de cada extraordinario).
-- **Reprobadas** = materias en NP + materias con extraordinario.
+- **Reprobadas** = materias en NP + materias de extraordinario.
 - **+10,000** si no hay reprobadas.
 
 ## Arquitectura en capas

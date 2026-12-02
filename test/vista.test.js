@@ -7,11 +7,11 @@ test('el localizador devuelve siempre la misma fachada', () => {
     assert.equal(ServiceFacadeLocator.getInstanceFacadePromedios(), ServiceFacadeLocator.getInstanceFacadePromedios());
 });
 
-function capturar(ui, nombre, calificacion, { np = false, extraordinario = null } = {}) {
+function capturar(ui, nombre, calificacion, { modo = 'ordinario', extraordinario = null } = {}) {
     ui.nueva();
     ui.materiaActual.nombre = nombre;
     ui.materiaActual.calificacion = calificacion;
-    ui.materiaActual.np = np;
+    ui.materiaActual.modo = modo;
     ui.materiaActual.extraordinario = extraordinario;
     ui.guardar();
 }
@@ -60,17 +60,24 @@ test('no permite repetir una materia y el selector excluye las ya agregadas', ()
     assert.match(ui.errorDialogo, /ya está en la lista/);
 });
 
+test('una ordinaria menor a 60 se queda en el diálogo con un mensaje', () => {
+    const ui = new PromediosBeanUI();
+    capturar(ui, 'Contabilidad', 59);
+    assert.match(ui.errorDialogo, /reprobada/);
+    assert.equal(ui.materias.length, 0);
+});
+
+test('una materia de extraordinario se guarda sin calificación ordinaria y con su situación', () => {
+    const ui = new PromediosBeanUI();
+    capturar(ui, 'Contabilidad', 80, { modo: 'extraordinario', extraordinario: 59 });
+    assert.equal(ui.materias[0].calificacion, null);
+    assert.equal(ui.situacionDe(ui.materias[0]), 'EXTRA_REPROBADA');
+    capturar(ui, 'Administración', null, { modo: 'extraordinario', extraordinario: 60 });
+    assert.equal(ui.situacionDe(ui.materias[1]), 'EXTRA_APROBADA');
+});
+
 test('calcular sin materias muestra un aviso', () => {
     const ui = new PromediosBeanUI();
     ui.calcular();
     assert.match(ui.mensaje, /al menos una materia/);
-});
-
-test('el filtro del selector busca por nombre', () => {
-    const ui = new PromediosBeanUI();
-    ui.nueva();
-    ui.filtro = 'redes';
-    const nombres = ui.opcionesMaterias.flatMap((g) => g.materias.map((m) => m.nombre));
-    assert.ok(nombres.includes('Redes de computadoras'));
-    assert.ok(nombres.length < 10);
 });

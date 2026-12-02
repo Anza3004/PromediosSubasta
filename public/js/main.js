@@ -3,6 +3,13 @@ import { PromediosBeanUI } from './vista/ui/PromediosBeanUI.js';
 const $ = (id) => document.getElementById(id);
 const ui = new PromediosBeanUI(() => dibujar());
 
+const SITUACIONES = {
+    ORDINARIO: ['Ordinario', 'sit-ord'],
+    EXTRA_APROBADA: ['Aprobada en extraordinario', 'sit-extra'],
+    EXTRA_REPROBADA: ['Reprobada en extraordinario', 'sit-np'],
+    NP: ['Reprobada, no entra al promedio', 'sit-np'],
+};
+
 const formatoNum = (n) => (n === null || n === undefined ? '—' : String(n));
 const formatoPuntos = (n) => n.toLocaleString('es-MX');
 
@@ -36,18 +43,20 @@ function dibujarTabla() {
     ui.materias.forEach((m, i) => {
         const tr = document.createElement('tr');
         tr.append(celda(m.clave ?? '—'), celda(m.nombre), celda(m.creditos, 'num'));
-        if (m.np) {
+        const situacion = ui.situacionDe(m);
+        if (situacion === 'NP') {
             const td = document.createElement('td');
             td.className = 'num';
             const et = document.createElement('span');
             et.className = 'etiqueta-np';
             et.textContent = 'NP';
             td.append(et);
-            tr.append(td, celda('—', 'num'), celda('Reprobada, no entra al promedio', 'sit-np'));
+            tr.append(td, celda('—', 'num'));
         } else {
-            const situacion = m.extraordinario !== null ? ['Reprobada con extraordinario', 'sit-extra'] : ['Ordinario', 'sit-ord'];
-            tr.append(celda(formatoNum(m.calificacion), 'num'), celda(formatoNum(m.extraordinario), 'num'), celda(situacion[0], situacion[1]));
+            tr.append(celda(formatoNum(m.calificacion), 'num'), celda(formatoNum(m.extraordinario), 'num'));
         }
+        const [texto, clase] = SITUACIONES[situacion];
+        tr.append(celda(texto, clase));
         const acciones = document.createElement('td');
         acciones.className = 'col-acciones';
         acciones.append(boton('Editar', '', () => ui.editar(i)), ' ', boton('Quitar', '', () => ui.eliminar(i)));
@@ -146,13 +155,14 @@ function dibujarDialogo() {
     }
     const m = ui.materiaActual;
     $('dialogo-titulo').textContent = ui.indiceEdicion < 0 ? 'Agregar materia' : 'Editar materia';
-    $('buscar').value = ui.filtro;
     dibujarSelector();
-    $('np').checked = m.np;
+    for (const radio of document.querySelectorAll('input[name="modo"]')) {
+        radio.checked = radio.value === m.modo;
+    }
     $('calif').value = m.calificacion ?? '';
     $('extra').value = m.extraordinario ?? '';
-    $('calif').disabled = m.np;
-    $('extra').disabled = m.np;
+    $('calif').disabled = m.modo !== 'ordinario';
+    $('extra').disabled = m.modo !== 'extraordinario';
 
     const plan = ui.creditosElegidos;
     $('info-materia').textContent = plan
@@ -182,9 +192,10 @@ function leerNumero(input) {
 function leerFormulario() {
     const m = ui.materiaActual;
     m.nombre = $('materia').value || null;
-    m.np = $('np').checked;
-    m.calificacion = leerNumero($('calif'));
-    m.extraordinario = leerNumero($('extra'));
+    m.modo = document.querySelector('input[name="modo"]:checked').value;
+    // solo cuenta el campo del modo elegido: nunca se usan la ordinaria y el extraordinario a la vez
+    m.calificacion = m.modo === 'ordinario' ? leerNumero($('calif')) : null;
+    m.extraordinario = m.modo === 'extraordinario' ? leerNumero($('extra')) : null;
 }
 
 $('btn-agregar').addEventListener('click', () => ui.nueva());
@@ -193,8 +204,9 @@ $('btn-calcular').addEventListener('click', () => ui.calcular());
 $('btn-cancelar').addEventListener('click', () => ui.cancelar());
 $('dialogo').addEventListener('cancel', (e) => { e.preventDefault(); ui.cancelar(); });   // tecla Esc
 $('form').addEventListener('submit', (e) => { e.preventDefault(); leerFormulario(); ui.guardar(); });
-$('buscar').addEventListener('input', (e) => { leerFormulario(); ui.filtro = e.target.value; dibujarSelector(); });
 $('materia').addEventListener('change', () => { leerFormulario(); dibujarDialogo(); });
-$('np').addEventListener('change', () => { leerFormulario(); dibujarDialogo(); });
+for (const radio of document.querySelectorAll('input[name="modo"]')) {
+    radio.addEventListener('change', () => { leerFormulario(); dibujarDialogo(); });
+}
 
 dibujar();

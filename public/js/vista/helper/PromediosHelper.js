@@ -26,6 +26,10 @@ export class PromediosHelper {
         this.#facade.validarMateria(materia, otras);
     }
 
+    situacionDe(materia) {
+        return this.#facade.situacionDe(materia);
+    }
+
     calcular(materias) {
         return this.#facade.calcular(materias);
     }

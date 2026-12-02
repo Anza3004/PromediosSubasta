@@ -89,7 +89,9 @@ dialog input[type=search], dialog input[type=number], dialog select {
     width: 100%; font: inherit; padding: 8px 10px; border: 1px solid var(--borde); border-radius: 8px; background: #fff;
 }
 dialog input:disabled { background: #EEF3F3; color: var(--texto-sec); }
-dialog .check { display: flex; align-items: center; gap: 8px; font-weight: 600; margin-top: 14px; }
+dialog .modo { border: 1px solid var(--borde); border-radius: 10px; margin: 14px 0 0; padding: 6px 12px 10px; }
+dialog .modo legend { font-size: 13px; font-weight: 600; padding: 0 6px; }
+dialog .radio { display: flex; align-items: center; gap: 8px; font-weight: 500; margin: 6px 0 0; font-size: 14px; }
 dialog .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .info { margin: 6px 0 0; font-size: 13px; color: var(--texto-sec); min-height: 1.3em; }
 
